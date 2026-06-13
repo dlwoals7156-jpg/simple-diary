@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>한 줄 감정 일기장</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f9f9f9;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .diary-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 15px;
+            border-left: 5px solid #4CAF50;
+        }
+
+        .diary-header {
+            display: flex;
+            justify-content: space-between;
+            color: #888;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .diary-mood {
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>📝 나의 감정 일기장</h1>
+
+    <form action="/api/diaries" method="POST">
+        <div class="form-group">
+            <label for="date">날짜</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label for="mood">오늘의 감정</label>
+            <select id="mood" name="mood" required>
+                <option value="😀 좋음">😀 좋음</option>
+                <option value="😐 평범">😐 평범</option>
+                <option value="😢 슬픔">😢 슬픔</option>
+                <option value="😡 화남">😡 화남</option>
+                <option value="😴 피곤">😴 피곤</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="content">내용</label>
+            <textarea id="content" name="content" placeholder="오늘 하루는 어땠나요?" required></textarea>
+        </div>
+        <button type="submit">일기 저장하기</button>
+    </form>
+
+    <h2>내 일기 기록</h2>
+    <div id="diary-list"></div>
+
+    <script>
+        // 오늘 날짜 기본값 설정
+        document.getElementById('date').value = new Date().toISOString().substring(0, 10);
+
+        // 저장된 일기 목록 가져오기
+        async function fetchDiaries() {
+            const response = await fetch('/api/diaries');
+            const diaries = await response.json();
+            const listDiv = document.getElementById('diary-list');
+
+            if (diaries.length === 0) {
+                listDiv.innerHTML = '<p style="text-align:center; color:#999;">작성된 일기가 없습니다.</p>';
+                return;
+            }
+
+            listDiv.innerHTML = diaries.map(diary => `
+                <div class="diary-item">
+                    <div class="diary-header">
+                        <span>${diary.date}</span>
+                        <span class="diary-mood">${diary.mood}</span>
+                    </div>
+                    <div class="diary-content">${diary.content.replace(/\n/g, '<br>')}</div>
+                </div>
+            `).join('');
+        }
+
+        fetchDiaries();
+    </script>
+</body>
+
+</html>
